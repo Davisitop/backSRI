@@ -8,6 +8,7 @@ const FacturaSchema = new mongoose.Schema(
       trim: true,
       minlength: [13, 'El RUC debe tener 13 digitos'],
       maxlength: [13, 'El RUC debe tener 13 digitos'],
+      match: [/^\d{13}$/, 'El RUC debe contener solo numeros'],
     },
     gasto: {
       type: String,

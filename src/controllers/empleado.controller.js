@@ -34,19 +34,37 @@ empleadoCtrl.getEmpleados = async (req, res) => {
  */
 empleadoCtrl.createEmpleado = async (req, res) => {
   try {
-    const { nombre, cargo, departamento, sueldo } = req.body;
+    const { nombre, email, cargo, departamento, sueldo } = req.body;
 
     // Validar campos requeridos
-    if (!nombre || !cargo || !departamento || !sueldo) {
+    if (!nombre || !email || !cargo || !departamento || !sueldo) {
       return res.status(400).json({
         success: false,
-        message: 'Todos los campos son requeridos: nombre, cargo, departamento, sueldo',
+        message: 'Todos los campos son requeridos: nombre, email, cargo, departamento, sueldo',
+      });
+    }
+
+    const nombreLimpio = nombre.trim();
+    const emailLimpio = email.trim().toLowerCase();
+
+    if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]+$/.test(nombreLimpio)) {
+      return res.status(400).json({
+        success: false,
+        message: 'El nombre solo debe contener letras y espacios',
+      });
+    }
+
+    if (!/^[^\s@]+@(gmail\.com|hotmail\.com)$/.test(emailLimpio)) {
+      return res.status(400).json({
+        success: false,
+        message: 'El correo debe terminar en @gmail.com o @hotmail.com',
       });
     }
 
     // Crear nuevo empleado
     const nuevoEmpleado = new Empleado({
-      nombre: nombre.trim(),
+      nombre: nombreLimpio,
+      email: emailLimpio,
       cargo,
       departamento,
       sueldo: parseFloat(sueldo),
@@ -112,7 +130,7 @@ empleadoCtrl.getEmpleado = async (req, res) => {
 empleadoCtrl.editEmpleado = async (req, res) => {
   try {
     const { id } = req.params;
-    const { nombre, cargo, departamento, sueldo } = req.body;
+    const { nombre, email, cargo, departamento, sueldo } = req.body;
 
     // Validar que el ID sea válido
     if (!id.match(/^[0-9a-fA-F]{24}$/)) {
@@ -124,7 +142,26 @@ empleadoCtrl.editEmpleado = async (req, res) => {
 
     // Construir objeto de actualización
     const empleadoActualizado = {};
-    if (nombre) empleadoActualizado.nombre = nombre.trim();
+    if (nombre) {
+      const nombreLimpio = nombre.trim();
+      if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]+$/.test(nombreLimpio)) {
+        return res.status(400).json({
+          success: false,
+          message: 'El nombre solo debe contener letras y espacios',
+        });
+      }
+      empleadoActualizado.nombre = nombreLimpio;
+    }
+    if (email) {
+      const emailLimpio = email.trim().toLowerCase();
+      if (!/^[^\s@]+@(gmail\.com|hotmail\.com)$/.test(emailLimpio)) {
+        return res.status(400).json({
+          success: false,
+          message: 'El correo debe terminar en @gmail.com o @hotmail.com',
+        });
+      }
+      empleadoActualizado.email = emailLimpio;
+    }
     if (cargo) empleadoActualizado.cargo = cargo;
     if (departamento) empleadoActualizado.departamento = departamento;
     if (sueldo) empleadoActualizado.sueldo = parseFloat(sueldo);

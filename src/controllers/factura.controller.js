@@ -41,6 +41,14 @@ facturaCtrl.createFactura = async (req, res) => {
       });
     }
 
+    const rucLimpio = String(ruc).trim();
+    if (!/^\d{13}$/.test(rucLimpio)) {
+      return res.status(400).json({
+        success: false,
+        message: 'El RUC debe contener 13 numeros',
+      });
+    }
+
     const valorNum = Number(valor);
     if (Number.isNaN(valorNum) || valorNum <= 0) {
       return res.status(400).json({
@@ -52,7 +60,7 @@ facturaCtrl.createFactura = async (req, res) => {
     const impuestoCalculado = Number((valorNum * 0.12).toFixed(2));
 
     const nuevaFactura = new Factura({
-      ruc: ruc.trim(),
+      ruc: rucLimpio,
       gasto: gasto.trim(),
       valor: valorNum,
       impuesto: impuestoCalculado,
